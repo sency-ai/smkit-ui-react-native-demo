@@ -18,8 +18,24 @@ import {
   setPoseModelChoice,
   setSessionLanguage,
   setShowExternalAudioControl,
+  setAdaptiveCorrectionEasing,
+  setEnableHeartRateRest,
+  setEnvironmentClassificationEnabled,
+  setHeartRateProfile,
+  setHeartRateRecoveryRestEnabled,
+  setHeartRateRestThreshold,
+  setLightingHintsEnabled,
+  setOutdoorChairSwapSuggestionEnabled,
+  setOutdoorFloorSwapSuggestionEnabled,
+  setOutdoorWallSwapSuggestionEnabled,
+  setPlaceCoachLineEnabled,
+  setPropagateExerciseSwitches,
+  setPropagateHostExerciseSwitches,
+  setReplayIntegrity,
   setSkeletonSettings,
+  setSmartHeartRateRestEnabled,
   setStartTimerOnFirstActivity,
+  setVisualFeedbacksEnabled,
   setUseDefaultGuidanceMode,
   setVariationMismatchFeedbackEnabled,
   setWorkoutContinuationTimerDuration,
@@ -47,6 +63,7 @@ export type DemoEndExercisePreference = 'timer' | 'targetBased';
 export type DemoCounterPreference = 'default' | 'perfectOnly';
 export type DemoFeedbackFrequency = 'off' | 'low' | 'normal' | 'high' | 'correctionsOnly';
 export type DemoVoice = 'male_1' | 'female_1';
+export type DemoTriState = 'sdkDefault' | 'on' | 'off';
 
 export type DemoSettings = {
   configureHighlightsOnNextLaunch: boolean;
@@ -111,6 +128,34 @@ export type DemoSettings = {
   feedbacksUIToExclude: string[];
 
   allowedPauseTypes: SMWorkoutLibrary.PauseType[];
+
+  // Heart rate (2.4.6). Smart and recovery rest need fresh readings from the Watch or updateLiveHeartRate.
+  smartHeartRateRest: boolean;
+  heartRateRecoveryRest: boolean;
+  /** 0 leaves the profile age unset. */
+  heartRateProfileAge: number;
+  /** 0 leaves the profile resting heart rate unset. */
+  heartRateProfileRestingBpm: number;
+
+  // Coaching (2.4.6)
+  visualFeedbacks: boolean;
+  adaptiveCorrectionEasing: boolean;
+  propagateExerciseSwitches: boolean;
+  propagateHostExerciseSwitches: boolean;
+
+  // Environment and outdoor swaps (2.4.6)
+  environmentClassification: boolean;
+  outdoorChairSwap: boolean;
+  outdoorFloorSwap: boolean;
+  outdoorWallSwap: boolean;
+  lightingHints: boolean;
+  /** The SDK default follows environment classification and outdoor swaps. */
+  placeCoachLine: DemoTriState;
+
+  // Replay integrity / anti-cheat (2.4.6)
+  replayIntegrity: boolean;
+  replayIntegrityBlocksCounting: boolean;
+  replayIntegrityChallenges: boolean;
 };
 
 export const createDefaultDemoSettings = (): DemoSettings => ({
@@ -176,6 +221,27 @@ export const createDefaultDemoSettings = (): DemoSettings => ({
   feedbacksUIToExclude: ['PushupKneesOnFloor'],
 
   allowedPauseTypes: Object.values(SMWorkoutLibrary.PauseType),
+
+  smartHeartRateRest: false,
+  heartRateRecoveryRest: false,
+  heartRateProfileAge: 0,
+  heartRateProfileRestingBpm: 0,
+
+  visualFeedbacks: false,
+  adaptiveCorrectionEasing: false,
+  propagateExerciseSwitches: false,
+  propagateHostExerciseSwitches: false,
+
+  environmentClassification: false,
+  outdoorChairSwap: false,
+  outdoorFloorSwap: false,
+  outdoorWallSwap: false,
+  lightingHints: false,
+  placeCoachLine: 'sdkDefault',
+
+  replayIntegrity: false,
+  replayIntegrityBlocksCounting: false,
+  replayIntegrityChallenges: false,
 });
 
 export const COLOR_THEME_OPTIONS = Object.values(SMWorkoutLibrary.ColorTheme);
@@ -225,6 +291,7 @@ const COLOR_THEME_HEX: Record<string, string> = {
   [SMWorkoutLibrary.ColorTheme.Silver]: '#C0C0C0',
   [SMWorkoutLibrary.ColorTheme.Gold]: '#FFD700',
   [SMWorkoutLibrary.ColorTheme.Pink]: '#FF69B4',
+  [SMWorkoutLibrary.ColorTheme.Ocean]: '#7FD8F5',
 };
 
 export const themeHex = (theme: SMWorkoutLibrary.ColorTheme | string) =>
@@ -303,14 +370,33 @@ export async function applyDemoSettings(settings: DemoSettings): Promise<void> {
     'setEnableWatchCompanion',
     settings.enableWatchCompanion,
   );
-  await applyOptionalSetting(
-    'setEnableHeartRateRest',
-    settings.enableHeartRateRest,
-  );
-  await applyOptionalSetting(
-    'setHeartRateRestThreshold',
-    settings.heartRateRestThreshold,
-  );
+  await setEnableHeartRateRest(settings.enableHeartRateRest);
+  await setHeartRateRestThreshold(settings.heartRateRestThreshold);
+  await setSmartHeartRateRestEnabled(settings.smartHeartRateRest);
+  await setHeartRateRecoveryRestEnabled(settings.heartRateRecoveryRest);
+  await setHeartRateProfile({
+    ...(settings.heartRateProfileAge > 0 ? { age: settings.heartRateProfileAge } : {}),
+    ...(settings.heartRateProfileRestingBpm > 0
+      ? { restingHeartRate: settings.heartRateProfileRestingBpm }
+      : {}),
+  });
+  await setVisualFeedbacksEnabled(settings.visualFeedbacks);
+  await setAdaptiveCorrectionEasing(settings.adaptiveCorrectionEasing);
+  await setPropagateExerciseSwitches(settings.propagateExerciseSwitches);
+  await setPropagateHostExerciseSwitches(settings.propagateHostExerciseSwitches);
+  await setEnvironmentClassificationEnabled(settings.environmentClassification);
+  await setOutdoorChairSwapSuggestionEnabled(settings.outdoorChairSwap);
+  await setOutdoorFloorSwapSuggestionEnabled(settings.outdoorFloorSwap);
+  await setOutdoorWallSwapSuggestionEnabled(settings.outdoorWallSwap);
+  await setLightingHintsEnabled(settings.lightingHints);
+  if (settings.placeCoachLine !== 'sdkDefault') {
+    await setPlaceCoachLineEnabled(settings.placeCoachLine === 'on');
+  }
+  await setReplayIntegrity({
+    enabled: settings.replayIntegrity,
+    blocksCounting: settings.replayIntegrityBlocksCounting,
+    challengesEnabled: settings.replayIntegrityChallenges,
+  });
   await setPlayPhoneCalibrationAudio(settings.playPhoneCalibrationAudio);
   await setPlayBodyCalibrationAudio(settings.playBodyCalibrationAudio);
   await setStartTimerOnFirstActivity(settings.startTimerOnFirstActivity);

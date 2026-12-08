@@ -1,6 +1,6 @@
 const { withPodfile, withXcodeProject } = require('expo/config-plugins');
 
-// SMBase, SMKit and SMKitUI 2.7.3 ship only an x86_64 simulator slice, so
+// SMBase, SMKit and SMKitUI 2.7.6 ship only an x86_64 simulator slice, so
 // simulator builds must skip arm64 in both the app and its pods. Device
 // builds are unaffected.
 const SETTING = 'EXCLUDED_ARCHS[sdk=iphonesimulator*]';

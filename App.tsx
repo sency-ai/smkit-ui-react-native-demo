@@ -17,7 +17,10 @@ import {
 } from 'react-native';
 import Config from 'react-native-config';
 import {
+  addWorkoutEventListener,
   configure,
+  setColorTheme,
+  setSkeletonSettings,
   prepareWorkout,
   requestCustomerAssetPath,
   startAssessment,
@@ -32,10 +35,19 @@ import {
   applyDemoSettings,
   applyPreconfigureDemoSettings,
   buildModifications,
+  buildSkeletonConfig,
   createDefaultDemoSettings,
   DemoSettings,
 } from './components/demoSettings';
 import { exampleWorkout, mobilityFlowWorkout } from './components/demoPresets';
+import {
+  bodyCheckReport,
+  BODY_CHECK_SKELETON,
+  BodyCheckReport,
+  bodyCheckWorkout,
+  summaryHighlights,
+} from './components/bodyCheck';
+import BodyCheckSummaryScreen from './components/BodyCheckSummaryScreen';
 
 const ASSESSMENT_TYPES = [
   { label: 'Fitness', value: SMWorkoutLibrary.AssessmentTypes.Fitness },
@@ -83,6 +95,12 @@ const App = () => {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [summaryMessage, setSummaryMessage] = useState('');
+  // Latest replay-integrity and environment signals from the running session (2.4.6 workout events).
+  const [liveSignals, setLiveSignals] = useState<string[]>([]);
+  const [bodyCheck, setBodyCheck] = useState<{
+    report: BodyCheckReport;
+    raw: string;
+  } | null>(null);
 
   // Configure once on launch when .env provides a key, as the Flutter demo does.
   // If it fails, the configure card stays so the key can be fixed by hand.
@@ -119,7 +137,26 @@ const App = () => {
         console.log('exerciseDidFinish:', summaryFromParams(params));
       },
     );
+    const workoutEventsSub = addWorkoutEventListener(event => {
+      if (event.type === 'replayIntegrityChanged') {
+        const { suspicious, reasons, activeChallenge } = event.state;
+        setLiveSignals(prev => [
+          ...prev.filter(line => !line.startsWith('Replay integrity')),
+          `Replay integrity: ${suspicious ? `suspicious (${reasons.join(', ')})` : 'live'}` +
+            (activeChallenge ? `, challenge ${activeChallenge}` : ''),
+        ]);
+      } else if (event.type === 'environmentClassified' && event.result.isStable) {
+        setLiveSignals(prev => [
+          ...prev.filter(line => !line.startsWith('Environment')),
+          `Environment (live): ${event.result.environment} ` +
+            `(${Math.round(event.result.confidence * 100)}%)`,
+        ]);
+      } else if (event.type === 'exerciseWillStart') {
+        console.log('exerciseWillStart:', event.detector);
+      }
+    });
     return () => {
+      workoutEventsSub.remove();
       didExitWorkoutSub.remove();
       workoutDidFinishSub.remove();
       workoutErrorSub.remove();
@@ -131,6 +168,26 @@ const App = () => {
     setSummaryMessage(summary);
     setModalVisible(true);
   };
+
+  const highlights = [...summaryHighlights(summaryMessage), ...liveSignals];
+
+  const closeSummaryModal = () => {
+    setModalVisible(false);
+    setLiveSignals([]);
+  };
+
+  if (bodyCheck) {
+    return (
+      <BodyCheckSummaryScreen
+        report={bodyCheck.report}
+        rawSummary={bodyCheck.raw}
+        onDone={() => {
+          setBodyCheck(null);
+          setLiveSignals([]);
+        }}
+      />
+    );
+  }
 
   if (showUISettings) {
     return (
@@ -238,17 +295,17 @@ const App = () => {
           transparent
           visible={modalVisible}
           animationType="slide"
-          onRequestClose={() => setModalVisible(false)}
+          onRequestClose={closeSummaryModal}
         >
           <View style={s.modalBg}>
             <View style={s.modalCard}>
               <ScrollView style={s.modalScroll}>
+                {highlights.length > 0 && (
+                  <Text style={s.highlightText}>{highlights.join('\n')}</Text>
+                )}
                 <Text style={s.modalText}>{summaryMessage}</Text>
               </ScrollView>
-              <TouchableOpacity
-                style={s.closeBtn}
-                onPress={() => setModalVisible(false)}
-              >
+              <TouchableOpacity style={s.closeBtn} onPress={closeSummaryModal}>
                 <Text style={s.closeBtnText}>Close</Text>
               </TouchableOpacity>
             </View>
@@ -354,6 +411,10 @@ const App = () => {
 
             <Pressable style={s.btn} onPress={startExampleCustomAssessment}>
               <Text style={s.btnText}>Customized Assessment</Text>
+            </Pressable>
+
+            <Pressable style={s.btn} onPress={startBodyCheck}>
+              <Text style={s.btnText}>Body check (7 moves, own summary)</Text>
             </Pressable>
 
             <TextInput
@@ -701,6 +762,40 @@ const App = () => {
     }
   }
 
+  async function startBodyCheck() {
+    // The Body check always uses the Ocean theme and its own skeleton; the other sessions keep
+    // the chosen ones. Unset skeleton values use the demo defaults.
+    const defaults = createDefaultDemoSettings();
+    const bodyCheckSettings: DemoSettings = {
+      ...settings,
+      ...Object.fromEntries(
+        Object.entries(defaults).filter(([key]) => key.startsWith('skeleton')),
+      ),
+      ...BODY_CHECK_SKELETON,
+      colorTheme: SMWorkoutLibrary.ColorTheme.Ocean,
+    };
+    try {
+      await applyDemoSettings(bodyCheckSettings);
+      // A regular workout, so there is no user-data screen; the app shows its own summary screen.
+      const result = await startCustomWorkout(
+        bodyCheckWorkout(),
+        buildModifications(bodyCheckSettings),
+      );
+      const raw = result.summary || JSON.stringify(result, null, 2);
+      const report = bodyCheckReport(raw);
+      if (report) {
+        setBodyCheck({ report, raw });
+      } else {
+        showSummaryModal(raw);
+      }
+    } catch (error) {
+      Alert.alert('Body check error', String(error));
+    } finally {
+      await setColorTheme(settings.colorTheme).catch(() => {});
+      await setSkeletonSettings(buildSkeletonConfig(settings)).catch(() => {});
+    }
+  }
+
   async function startWorkoutProgramSession() {
     try {
       const parsedWeek = parseInt(week, 10);
@@ -911,6 +1006,13 @@ const s = StyleSheet.create({
   },
   modalScroll: { maxHeight: 400 },
   modalText: { color: '#007AFF', fontSize: 14, marginBottom: 8 },
+  highlightText: {
+    color: '#000',
+    fontSize: 15,
+    fontWeight: '600',
+    lineHeight: 22,
+    marginBottom: 12,
+  },
   closeBtn: {
     alignItems: 'center',
     backgroundColor: '#FF3B30',

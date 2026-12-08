@@ -1,12 +1,12 @@
 # [react-native-smkit-ui demo](https://github.com/sency-ai/smkit-sdk)
 
-This demo uses the published `@sency/react-native-smkit-ui` `2.4.5` release from npm.
+This demo uses the published `@sency/react-native-smkit-ui` `2.4.6` release from npm.
 
 Native versions declared by the React Native package:
-- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.7.3`
-- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `1.9.9`
+- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.7.6`
+- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.3`
 
-RN 2.4.5 uses the iOS `exitSDK(completion:)` API.
+RN 2.4.6 uses the iOS `exitSDK(completion:)` API. See [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
 
 The demo configures voice, feedback frequency, assessment insights, optional customer code, and Mandarin. After configuration, it can request a customer asset by identifier and show its local path.
 
@@ -24,18 +24,20 @@ The app mirrors the native iOS demo structure with a Settings screen, a Build Wo
 8. [Setting Pause Types](#setting-pause-types)
 9. [Advanced Configuration](#advanced-configuration)
 10. [Exercise and Workout Options](#exercise-and-workout-options)
-11. [Platform Notes](#platform-notes)
-12. [Customer Update](#customer-update)
+11. [What's new in 2.4.6](#whats-new-in-246)
+12. [Body check summaries](#body-check-summaries)
+13. [Platform Notes](#platform-notes)
+14. [Customer Update](#customer-update)
 
 ## Installation
 
 Install the React Native package from npm:
 
 ```json
-"@sency/react-native-smkit-ui": "2.4.5"
+"@sency/react-native-smkit-ui": "2.4.6"
 ```
 
-Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.7.3 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 1.9.9 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
+Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.7.6 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.3 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
 
 ```sh
 npm ci
@@ -44,7 +46,7 @@ pod install
 cd ..
 ```
 
-The iOS 2.7.3 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
+The iOS 2.7.6 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
 
 ## Local authentication key
 
@@ -303,7 +305,7 @@ await setGuidanceDebugLogging(false);
 await setFeedbacksUIToExclude(['PushupKneesOnFloor']);
 ```
 
-### Android 1.9.9 Configuration
+### Android Configure-Time Options
 
 Choose these options before `configure()`. The demo exposes them from UI Settings before initialization; timing metrics and insight inclusion affect the next configuration only.
 
@@ -317,7 +319,7 @@ import {
   SMWorkoutLibrary,
 } from '@sency/react-native-smkit-ui';
 
-await setPoseModelChoice(SMWorkoutLibrary.PoseModelChoice.AdaptiveChoice);
+await setPoseModelChoice(SMWorkoutLibrary.PoseModelChoice.AdaptiveChoice); // or ProPlus (2.0.3)
 await setGuidanceModeSuggestionEnabled(true);
 await setSmallBodyPartFocusEnabled(true);
 await setExerciseSummaryTimingMetricsEnabled(true);
@@ -346,6 +348,8 @@ await quitWorkout();
 await clearAdaptiveRomCache();
 ```
 
+From 2.4.6, `performWorkoutCommand()` and `getWorkoutCommandToken()` work on Android too, along with `isWorkoutRunning()` and `showWorkoutStatusMessage()`. Android suggestions are accept or decline: `answer: 'resume'` declines and the other answers accept.
+
 Platform note: `pauseSDK()` and `resumeSDK()` are iOS-only. On Android, use the in-session pause UI.
 
 ## Exercise and Workout Options
@@ -356,6 +360,10 @@ The builder exposes:
 - Duration
 - Phone position
 - Guidance mode
+- Wide angle camera (both platforms from 2.4.6)
+- Visual form-feedback overlays for the exercise
+- Heart-rate recovery measurement on a `Rest` exercise
+- Outdoor no-chair, standing and no-wall swap policy (`sdk_default` or `keep`)
 - Short intro
 - Pre-exercise countdown audio
 - Rep milestone voice and interval
@@ -368,7 +376,6 @@ The builder exposes:
 - Android display context (warm-up/main-set circuit titles) and insight export
 - Workout continuation
 
-The Android demo intentionally does not show wide-angle camera because that control is iOS-only.
 
 ### Adaptive ROM
 
@@ -453,22 +460,133 @@ const continuation = new SMWorkoutLibrary.WorkoutContinuation(
 
 The demo Build Workout mode does not attach custom workout sounds.
 
+## What's new in 2.4.6
+
+UI Settings exposes each of these, and they apply on both platforms.
+
+```ts
+import {
+  addWorkoutEventListener,
+  setAdaptiveCorrectionEasing,
+  setEnvironmentClassificationEnabled,
+  setHeartRateProfile,
+  setHeartRateRecoveryRestEnabled,
+  setLightingHintsEnabled,
+  setOutdoorChairSwapSuggestionEnabled,
+  setOutdoorFloorSwapSuggestionEnabled,
+  setOutdoorWallSwapSuggestionEnabled,
+  setPlaceCoachLineEnabled,
+  setPropagateExerciseSwitches,
+  setPropagateHostExerciseSwitches,
+  setReplayIntegrity,
+  setSmartHeartRateRestEnabled,
+  setVisualFeedbacksEnabled,
+} from '@sency/react-native-smkit-ui';
+
+// Heart rate (needs fresh readings from the Watch companion or updateLiveHeartRate)
+await setSmartHeartRateRestEnabled(true); // with setEnableHeartRateRest(true)
+await setHeartRateRecoveryRestEnabled(true); // end inserted rests once recovered
+await setHeartRateProfile({ age: 40, restingHeartRate: 60 });
+
+// Coaching
+await setVisualFeedbacksEnabled(true);
+await setAdaptiveCorrectionEasing(true);
+await setPropagateExerciseSwitches(true);
+await setPropagateHostExerciseSwitches(true);
+
+// Environment and outdoor swaps
+await setEnvironmentClassificationEnabled(true);
+await setOutdoorChairSwapSuggestionEnabled(true);
+await setOutdoorFloorSwapSuggestionEnabled(true);
+await setOutdoorWallSwapSuggestionEnabled(true);
+await setLightingHintsEnabled(true);
+await setPlaceCoachLineEnabled(true); // omit to follow classification
+
+// Replay integrity (a workout video filmed off a screen)
+await setReplayIntegrity({ enabled: true, blocksCounting: false, challengesEnabled: true });
+
+const sub = addWorkoutEventListener(event => {
+  if (event.type === 'replayIntegrityChanged') console.log(event.state.suspicious, event.state.reasons);
+  if (event.type === 'environmentClassified') console.log(event.result.environment);
+});
+```
+
+Per-exercise options:
+
+```ts
+new SMWorkoutLibrary.SMExercise('Rest', 60, null, null, [UIElement.Timer], 'Rest', null, null, {
+  measureHeartRateRecovery: true,
+});
+new SMWorkoutLibrary.SMExercise('Chair crunches', 30, null, null, [UIElement.RepsCounter], 'ChairCrunches', null, null, {
+  chairSwapPolicy: 'Crunches', // or 'keep' / 'sdk_default' (the SDK table)
+  enableVisualFeedbacks: true,
+});
+```
+
+New in the summary, and shown above the raw JSON in the demo's summary dialog:
+- Workout: `heart_rate_summary` (with `recoveryMeasurements`), `suggestions`, `environment`, `modifications`.
+- Exercise: `heart_rate_summary`, `heart_rate_avg`, `heart_rate_peak`, `original_detector`, `switched_to_detector`, `modification_source`, `modification_kind`, `rest_suggestion_reason`, `rest_end_reason`, `summary_breakdown`, and `interval_insights` (one row per rep or per held second, also inside Mobility Flow blocks).
+- `peak_range_of_motion_score` is 0–100 on both platforms.
+
+Also new: `SMWorkoutLibrary.ColorTheme.Ocean`, `SMWorkoutLibrary.PoseModelChoice.ProPlus` (Android), and a 77-combo catalog (`Combo01`–`Combo77`). `Combo05`–`Combo54` changed movement pairs since 2.4.5, so check stored combo IDs.
+
+## Body check summaries
+
+The **Body check (7 moves, own summary)** button runs a regular workout with `startCustomWorkout`, so there is no age and gender screen, and the app shows its own summary screen. The moves are in `components/bodyCheck.ts`, 20 seconds each, with the phone on the floor, the Ocean color theme, and a skeleton of small glowing dots without connecting lines (`BODY_CHECK_SKELETON`). The theme and skeleton apply to this session only:
+
+| Move | Detector | Category | SDK scoring params | Score shown |
+| --- | --- | --- | --- | --- |
+| Standing Side Bend — Right / Left | `StandingSideBendRight` / `StandingSideBendLeft` | Mobility | `rom`, 0.5, `StandingSideBendLateralTorsoFlex` | SDK score shown as `score / 2 + 50` |
+| Jefferson Curl | `JeffersonCurl` | Mobility | `rom`, 0.5, `JeffersonCurlHandsReach` | Max ROM × average in-position technique |
+| Overhead Squat | `SquatRegularOverheadStatic` | Lower body | `rom`, 0.9, `HipCreaseDepth` | Max ROM × average in-position technique |
+| Single-Leg Raise — Right / Left | `StandingKneeRaiseRight` / `StandingKneeRaiseLeft` | Balance | `time`, 0.5, 20 s | Max ROM × average in-position technique |
+| High Knees | `HighKnees` | Cardio | `reps`, 0.8, 20 reps | Speed score, plus the reps done |
+
+Adaptive ROM and guidance suggestions are off, and the Left side of a Right→Left pair gets its short intro. `rom` scoring needs a `targetRom` feedback type: without one the SDK throws `ScoringParamsErrors.MissingTargetRom` (error 3).
+
+Each move card shows:
+- **Holds:** "Final score", then Time in position (`15 sec / 20 sec total`), Max ROM, and Average in-position technique.
+- **Side bends:** "Final score", then Flexibility and core activation, Shoulder-elbow postural control, Time in position, and Max ROM.
+- **High knees:** "Speed score" (the configured `speedScore`, else `total_score`, else reps / 20), then Repetitions.
+
+A hold under 2 seconds in position is "Not performed" (—), but still shows its time and Max ROM.
+
+The per-rep and per-held-second record (`interval_insights`) drives the details:
+- **Hold time** is the sum of each second's `inPositionMs`, capped at the exercise length.
+- **Average in-position technique** is the clean share of in-position time (`cleanMs / inPositionMs`). Without the record, it falls back to `time_in_position_perfect / time_in_position`.
+- **The timeline** has one mark per rep or second: clean, corrected, out of position, or no tracking. A hold second is filled by the part spent in position. Tap a mark for its form cues and timing.
+
+`bodyCheckReport(summary)` returns all of this as data:
+
+```ts
+const result = await startCustomWorkout(bodyCheckWorkout(), modifications);
+const report = bodyCheckReport(result.summary);
+// report.bodyScore      66 (average of the performed moves' scores)
+// report.headline       'Strong cardio. Lower body is the one to work on.'
+// report.categories[1]  { category: 'Lower body', score: 48, measured: true, isGoal: true, isStrength: false }
+// report.moves[6]       { title: 'High knees', headlineTitle: 'Speed score', score: 88, headline: '88%', reps: 27,
+//                         metrics: [{ id: 'Repetitions', title: 'Repetitions', value: 27, display: '27' }],
+//                         timelineTitle: 'Rep timeline', timeline: [{ title: 'Rep 1', mark: 'clean', ... }] }
+```
+
+Categories average the scores of their performed moves. A category with nothing performed has `measured: false` and is never the goal or the strength. For left/right pairs, `sideGap` gives the weaker side and the gap in points.
+
 ## Platform Notes
 
-- iOS-only: `pauseSDK`, `resumeSDK`, `getSupportedMovements`, `getExerciseType`, exercise `useWideAngleCamera`, rowing phone calibration, accurate pose estimation, debug bounding box, Watch companion, and heart-rate-rest controls. The matching settings resolve as no-ops on Android for API parity.
+- iOS-only: `pauseSDK`, `resumeSDK`, `getSupportedMovements`, `getExerciseType`, rowing phone calibration, accurate pose estimation, debug bounding box, and the Watch companion. The matching settings resolve as no-ops on Android for API parity.
 - Android-only: `clearAdaptiveRomCache`, `setConfigString`, `setPoseModelChoice`, guidance-mode suggestions, small-body-part focus, exercise-summary timing metrics, assessment insights, target-reps completion voice, intent voice feedback, position reps, and pause buttons `Rest` / `Switch`.
 - iOS-focused: audio mixing and external audio control depend on native iOS audio session behavior.
-- Cross-platform: phone calibration, session language, core pause buttons, instruction video config, skeleton styling, adaptive ROM, guidance mode, countdown audio, rep audio, stretch sets, phone movement prevention, variation mismatch feedback, button tutorial, and workout continuation.
+- Cross-platform: phone calibration, session language, core pause buttons, instruction video config, skeleton styling, adaptive ROM, guidance mode, countdown audio, rep audio, stretch sets, phone movement prevention, variation mismatch feedback, button tutorial, workout continuation, and everything in [What's new in 2.4.6](#whats-new-in-246), including heart-rate rest, visual feedbacks, wide-angle camera and workout commands.
 
 Having issues? [Contact us](mailto:support@sency.ai) and let us know what the problem is.
 
 ## Run this demo on a phone
 
-This demo uses the published React Native 2.4.5 release, which
-declares Android SMKitUI 1.9.9 and iOS SMKitUI 2.7.3. The Android pose model defaults to Adaptive
+This demo uses the published React Native 2.4.6 release, which
+declares Android SMKitUI 2.0.3 and iOS SMKitUI 2.7.6. The Android pose model defaults to Adaptive
 Choice; no Basic model override is applied.
 
-From the demo root, run `npm ci` to install the 2.4.5 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
+From the demo root, run `npm ci` to install the 2.4.6 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
 
 For iPhone, connect and unlock the phone, open `ios/RNSMKitUIDemoApp.xcworkspace` in Xcode, select your development team and iPhone, then press Run. Install the iOS pods as shown above first.
 
