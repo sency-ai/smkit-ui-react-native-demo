@@ -363,7 +363,6 @@ The builder exposes:
 - Wide angle camera (both platforms from 2.4.6)
 - Visual form-feedback overlays for the exercise
 - Heart-rate recovery measurement on a `Rest` exercise
-- Outdoor no-chair, standing and no-wall swap policy (`sdk_default` or `keep`)
 - Short intro
 - Pre-exercise countdown audio
 - Rep milestone voice and interval
@@ -468,14 +467,9 @@ UI Settings exposes each of these, and they apply on both platforms.
 import {
   addWorkoutEventListener,
   setAdaptiveCorrectionEasing,
-  setEnvironmentClassificationEnabled,
   setHeartRateProfile,
   setHeartRateRecoveryRestEnabled,
   setLightingHintsEnabled,
-  setOutdoorChairSwapSuggestionEnabled,
-  setOutdoorFloorSwapSuggestionEnabled,
-  setOutdoorWallSwapSuggestionEnabled,
-  setPlaceCoachLineEnabled,
   setPropagateExerciseSwitches,
   setPropagateHostExerciseSwitches,
   setReplayIntegrity,
@@ -494,20 +488,14 @@ await setAdaptiveCorrectionEasing(true);
 await setPropagateExerciseSwitches(true);
 await setPropagateHostExerciseSwitches(true);
 
-// Environment and outdoor swaps
-await setEnvironmentClassificationEnabled(true);
-await setOutdoorChairSwapSuggestionEnabled(true);
-await setOutdoorFloorSwapSuggestionEnabled(true);
-await setOutdoorWallSwapSuggestionEnabled(true);
-await setLightingHintsEnabled(true);
-await setPlaceCoachLineEnabled(true); // omit to follow classification
+// Calibration
+await setLightingHintsEnabled(true); // backlight, glare and low-light hints
 
 // Replay integrity (a workout video filmed off a screen)
 await setReplayIntegrity({ enabled: true, blocksCounting: false, challengesEnabled: true });
 
 const sub = addWorkoutEventListener(event => {
   if (event.type === 'replayIntegrityChanged') console.log(event.state.suspicious, event.state.reasons);
-  if (event.type === 'environmentClassified') console.log(event.result.environment);
 });
 ```
 
@@ -517,14 +505,13 @@ Per-exercise options:
 new SMWorkoutLibrary.SMExercise('Rest', 60, null, null, [UIElement.Timer], 'Rest', null, null, {
   measureHeartRateRecovery: true,
 });
-new SMWorkoutLibrary.SMExercise('Chair crunches', 30, null, null, [UIElement.RepsCounter], 'ChairCrunches', null, null, {
-  chairSwapPolicy: 'Crunches', // or 'keep' / 'sdk_default' (the SDK table)
+new SMWorkoutLibrary.SMExercise('Squats', 30, null, null, [UIElement.RepsCounter], 'SquatRegular', null, null, {
   enableVisualFeedbacks: true,
 });
 ```
 
 New in the summary, and shown above the raw JSON in the demo's summary dialog:
-- Workout: `heart_rate_summary` (with `recoveryMeasurements`), `suggestions`, `environment`, `modifications`.
+- Workout: `heart_rate_summary` (with `recoveryMeasurements`), `suggestions`, `modifications`.
 - Exercise: `heart_rate_summary`, `heart_rate_avg`, `heart_rate_peak`, `original_detector`, `switched_to_detector`, `modification_source`, `modification_kind`, `rest_suggestion_reason`, `rest_end_reason`, `summary_breakdown`, and `interval_insights` (one row per rep or per held second, also inside Mobility Flow blocks).
 - `peak_range_of_motion_score` is 0–100 on both platforms.
 

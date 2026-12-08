@@ -95,7 +95,7 @@ const App = () => {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [summaryMessage, setSummaryMessage] = useState('');
-  // Latest replay-integrity and environment signals from the running session (2.4.6 workout events).
+  // Latest replay-integrity signal from the running session (a 2.4.6 workout event).
   const [liveSignals, setLiveSignals] = useState<string[]>([]);
   const [bodyCheck, setBodyCheck] = useState<{
     report: BodyCheckReport;
@@ -144,12 +144,6 @@ const App = () => {
           ...prev.filter(line => !line.startsWith('Replay integrity')),
           `Replay integrity: ${suspicious ? `suspicious (${reasons.join(', ')})` : 'live'}` +
             (activeChallenge ? `, challenge ${activeChallenge}` : ''),
-        ]);
-      } else if (event.type === 'environmentClassified' && event.result.isStable) {
-        setLiveSignals(prev => [
-          ...prev.filter(line => !line.startsWith('Environment')),
-          `Environment (live): ${event.result.environment} ` +
-            `(${Math.round(event.result.confidence * 100)}%)`,
         ]);
       } else if (event.type === 'exerciseWillStart') {
         console.log('exerciseWillStart:', event.detector);

@@ -74,15 +74,12 @@ const BodyCheckSummaryScreen = ({ report, rawSummary, onDone }: Props) => {
           <MoveCard key={move.detector} move={move} />
         ))}
 
-        {(report.heartRate || report.environment) && (
+        {report.heartRate && (
           <View style={s.card}>
-            {report.heartRate && (
-              <Text style={s.extra}>
-                Heart rate: avg {report.heartRate.averageBpm?.toFixed(0) ?? '–'}, max{' '}
-                {report.heartRate.maxBpm ?? '–'} bpm
-              </Text>
-            )}
-            {report.environment && <Text style={s.extra}>Trained at: {report.environment}</Text>}
+            <Text style={s.extra}>
+              Heart rate: avg {report.heartRate.averageBpm?.toFixed(0) ?? '–'}, max{' '}
+              {report.heartRate.maxBpm ?? '–'} bpm
+            </Text>
           </View>
         )}
 

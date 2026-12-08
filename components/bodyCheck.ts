@@ -329,7 +329,6 @@ export type BodyCheckReport = {
   minutes: number;
   startTime?: string;
   heartRate?: { averageBpm?: number; maxBpm?: number };
-  environment?: string;
 };
 
 /** Under this many seconds in position a hold was not performed. */
@@ -467,7 +466,6 @@ export function bodyCheckReport(summaryInput: string | Json): BodyCheckReport | 
   const performedMoves = moves.filter(m => m.performed);
   const seconds = num(summary.total_time) ?? exercises.reduce((sum, e) => sum + (num(e.total_time) ?? 0), 0);
   const heartRate = summary.heart_rate_summary as Json | undefined;
-  const environment = summary.environment as Json | undefined;
 
   return {
     bodyScore: Math.round(average(performedMoves.map(m => m.score)) ?? 0),
@@ -478,13 +476,12 @@ export function bodyCheckReport(summaryInput: string | Json): BodyCheckReport | 
     minutes: Math.max(1, Math.round(seconds / 60)),
     ...(typeof summary.start_time === 'string' && summary.start_time ? { startTime: summary.start_time } : {}),
     ...(heartRate ? { heartRate: { averageBpm: num(heartRate.averageBpm), maxBpm: num(heartRate.maxBpm) } } : {}),
-    ...(environment && typeof environment.environment === 'string' ? { environment: environment.environment } : {}),
   };
 }
 
 /**
  * Readable lines for the 2.4.6 summary fields of any session: heart rate, suggestions,
- * environment, switches, rest reasons and clean-rep counts. Empty for a summary without them.
+ * switches, rest reasons and clean-rep counts. Empty for a summary without them.
  */
 export function summaryHighlights(summaryJson: string): string[] {
   let summary: Json;
@@ -507,12 +504,6 @@ export function summaryHighlights(summaryJson: string): string[] {
       lines.push(`  Recovery after ${r.detector}: ${r.status}` +
         (num(r.dropBpm) !== undefined ? `, −${r.dropBpm} bpm` : ''));
     }
-  }
-
-  const environment = summary.environment as Json | undefined;
-  if (environment) {
-    lines.push(`Environment: ${environment.environment}` +
-      (environment.forced_for_testing ? ' (forced for testing)' : ''));
   }
 
   for (const suggestion of (summary.suggestions ?? []) as Json[]) {

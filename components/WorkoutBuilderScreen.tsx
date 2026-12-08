@@ -33,8 +33,6 @@ import {
 type PhonePositionChoice = 'sdkDefault' | 'floor' | 'elevated';
 type TriStateChoice = 'sdkDefault' | 'on' | 'off';
 type AddTarget = 'workout' | 'continuation';
-/** Outdoor swap policy: the SDK table, never swap, or (in presets) a replacement detector. */
-type SwapPolicyChoice = 'sdk_default' | 'keep';
 
 type BuiltWorkoutExercise = {
   id: number;
@@ -62,9 +60,6 @@ type BuiltWorkoutExercise = {
   positionRepSecondsPerRep: number;
   visualFeedbacks: boolean;
   measureHeartRateRecovery: boolean;
-  chairSwapPolicy: SwapPolicyChoice;
-  floorSwapPolicy: SwapPolicyChoice;
-  wallSwapPolicy: SwapPolicyChoice;
 };
 
 type Props = {
@@ -80,7 +75,6 @@ const PHONE_POSITION_OPTIONS: PhonePositionChoice[] = [
   'elevated',
 ];
 const TRI_STATE_OPTIONS: TriStateChoice[] = ['sdkDefault', 'on', 'off'];
-const SWAP_POLICY_OPTIONS: SwapPolicyChoice[] = ['sdk_default', 'keep'];
 
 const WorkoutBuilderScreen = ({
   settings,
@@ -443,24 +437,6 @@ const ExerciseEditorScreen = ({
             }
           />
         )}
-        <ChoiceRow
-          label="Outdoor no-chair swap"
-          value={draft.chairSwapPolicy}
-          options={SWAP_POLICY_OPTIONS}
-          onChange={chairSwapPolicy => update({ chairSwapPolicy })}
-        />
-        <ChoiceRow
-          label="Outdoor standing swap"
-          value={draft.floorSwapPolicy}
-          options={SWAP_POLICY_OPTIONS}
-          onChange={floorSwapPolicy => update({ floorSwapPolicy })}
-        />
-        <ChoiceRow
-          label="Outdoor no-wall swap"
-          value={draft.wallSwapPolicy}
-          options={SWAP_POLICY_OPTIONS}
-          onChange={wallSwapPolicy => update({ wallSwapPolicy })}
-        />
         <ToggleRow
           label="Short intro"
           value={draft.shortIntro}
@@ -804,9 +780,6 @@ const createExercise = (
   positionRepSecondsPerRep: 5,
   visualFeedbacks: false,
   measureHeartRateRecovery: false,
-  chairSwapPolicy: 'sdk_default',
-  floorSwapPolicy: 'sdk_default',
-  wallSwapPolicy: 'sdk_default',
 });
 
 const toNativeExercise = (
@@ -848,15 +821,6 @@ const toNativeExercise = (
   }
   if (exercise.detector === 'Rest' && exercise.measureHeartRateRecovery) {
     options.measureHeartRateRecovery = true;
-  }
-  if (exercise.chairSwapPolicy !== 'sdk_default') {
-    options.chairSwapPolicy = exercise.chairSwapPolicy;
-  }
-  if (exercise.floorSwapPolicy !== 'sdk_default') {
-    options.floorSwapPolicy = exercise.floorSwapPolicy;
-  }
-  if (exercise.wallSwapPolicy !== 'sdk_default') {
-    options.wallSwapPolicy = exercise.wallSwapPolicy;
   }
   if (exercise.stretchSetEnabled) {
     options.stretchSetConfig = new SMWorkoutLibrary.StretchSetConfig(

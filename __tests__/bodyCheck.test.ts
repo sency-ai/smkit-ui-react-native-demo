@@ -167,8 +167,7 @@ test('Other summaries are not Body check reports', () => {
 test('2.4.6 summary fields are listed as highlights', () => {
   const lines = summaryHighlights(JSON.stringify({
     heart_rate_summary: { averageBpm: 121.6, maxBpm: 150, coveredMs: 1, unknownMs: 0 },
-    environment: { environment: 'outdoorPark', forced_for_testing: true },
-    suggestions: [{ type: 'no_chair_outdoor', outcome: 'accepted', choice: 'no_chair' }],
+    suggestions: [{ type: 'rest', outcome: 'accepted', selected_option: 'rest' }],
     exercises: [{
       exercise_id: 'SquatRegular', pretty_name: 'Squat', original_detector: 'ChairSquats',
       switched_to_detector: 'SquatRegular', modification_kind: 'propagated',
@@ -177,8 +176,7 @@ test('2.4.6 summary fields are listed as highlights', () => {
   }));
   expect(lines).toEqual([
     'Heart rate: avg 122, max 150 bpm',
-    'Environment: outdoorPark (forced for testing)',
-    'Suggestion no_chair_outdoor: accepted (no_chair)',
+    'Suggestion rest: accepted',
     'Squat: switched ChairSquats → SquatRegular (propagated)',
     'Squat: 1/2 clean reps',
   ]);

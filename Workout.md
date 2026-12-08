@@ -129,7 +129,7 @@ useEffect(() => {
 
 **Workout events on both platforms (2.4.6)**
 
-`addWorkoutEventListener` reports the lifecycle of the session started by a start call on iOS and Android, plus two 2.4.6 signals: `replayIntegrityChanged` (with `setReplayIntegrity`) and `environmentClassified` (with `setEnvironmentClassificationEnabled`).
+`addWorkoutEventListener` reports the lifecycle of the session started by a start call on iOS and Android, plus the 2.4.6 `replayIntegrityChanged` signal (with `setReplayIntegrity`).
 
 ```js
 import { addWorkoutEventListener } from '@sency/react-native-smkit-ui';
@@ -143,13 +143,10 @@ useEffect(() => {
       case 'replayIntegrityChanged':
         console.log('Replay suspicious?', event.state.suspicious, event.state.reasons);
         break;
-      case 'environmentClassified':
-        if (event.result.isStable) console.log('Training at', event.result.environment);
-        break;
     }
   });
   return () => subscription.remove();
 }, []);
 ```
 
-The 2.4.6 summary adds heart-rate, suggestion, environment, exercise-switch, rest-reason and per-rep (`interval_insights`) fields. The demo's summary dialog lists them above the raw JSON; see "What's new in 2.4.6" in the [README](README.md#whats-new-in-246).
+The 2.4.6 summary adds heart-rate, suggestion, exercise-switch, rest-reason and per-rep (`interval_insights`) fields. The demo's summary dialog lists them above the raw JSON; see "What's new in 2.4.6" in the [README](README.md#whats-new-in-246).

@@ -20,15 +20,10 @@ import {
   setShowExternalAudioControl,
   setAdaptiveCorrectionEasing,
   setEnableHeartRateRest,
-  setEnvironmentClassificationEnabled,
   setHeartRateProfile,
   setHeartRateRecoveryRestEnabled,
   setHeartRateRestThreshold,
   setLightingHintsEnabled,
-  setOutdoorChairSwapSuggestionEnabled,
-  setOutdoorFloorSwapSuggestionEnabled,
-  setOutdoorWallSwapSuggestionEnabled,
-  setPlaceCoachLineEnabled,
   setPropagateExerciseSwitches,
   setPropagateHostExerciseSwitches,
   setReplayIntegrity,
@@ -63,7 +58,6 @@ export type DemoEndExercisePreference = 'timer' | 'targetBased';
 export type DemoCounterPreference = 'default' | 'perfectOnly';
 export type DemoFeedbackFrequency = 'off' | 'low' | 'normal' | 'high' | 'correctionsOnly';
 export type DemoVoice = 'male_1' | 'female_1';
-export type DemoTriState = 'sdkDefault' | 'on' | 'off';
 
 export type DemoSettings = {
   configureHighlightsOnNextLaunch: boolean;
@@ -143,14 +137,8 @@ export type DemoSettings = {
   propagateExerciseSwitches: boolean;
   propagateHostExerciseSwitches: boolean;
 
-  // Environment and outdoor swaps (2.4.6)
-  environmentClassification: boolean;
-  outdoorChairSwap: boolean;
-  outdoorFloorSwap: boolean;
-  outdoorWallSwap: boolean;
+  // Calibration (2.4.6)
   lightingHints: boolean;
-  /** The SDK default follows environment classification and outdoor swaps. */
-  placeCoachLine: DemoTriState;
 
   // Replay integrity / anti-cheat (2.4.6)
   replayIntegrity: boolean;
@@ -232,12 +220,7 @@ export const createDefaultDemoSettings = (): DemoSettings => ({
   propagateExerciseSwitches: false,
   propagateHostExerciseSwitches: false,
 
-  environmentClassification: false,
-  outdoorChairSwap: false,
-  outdoorFloorSwap: false,
-  outdoorWallSwap: false,
   lightingHints: false,
-  placeCoachLine: 'sdkDefault',
 
   replayIntegrity: false,
   replayIntegrityBlocksCounting: false,
@@ -384,14 +367,7 @@ export async function applyDemoSettings(settings: DemoSettings): Promise<void> {
   await setAdaptiveCorrectionEasing(settings.adaptiveCorrectionEasing);
   await setPropagateExerciseSwitches(settings.propagateExerciseSwitches);
   await setPropagateHostExerciseSwitches(settings.propagateHostExerciseSwitches);
-  await setEnvironmentClassificationEnabled(settings.environmentClassification);
-  await setOutdoorChairSwapSuggestionEnabled(settings.outdoorChairSwap);
-  await setOutdoorFloorSwapSuggestionEnabled(settings.outdoorFloorSwap);
-  await setOutdoorWallSwapSuggestionEnabled(settings.outdoorWallSwap);
   await setLightingHintsEnabled(settings.lightingHints);
-  if (settings.placeCoachLine !== 'sdkDefault') {
-    await setPlaceCoachLineEnabled(settings.placeCoachLine === 'on');
-  }
   await setReplayIntegrity({
     enabled: settings.replayIntegrity,
     blocksCounting: settings.replayIntegrityBlocksCounting,

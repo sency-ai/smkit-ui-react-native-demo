@@ -20,7 +20,6 @@ import {
   DemoEndExercisePreference,
   DemoInstructionVideoMode,
   DemoSettings,
-  DemoTriState,
   displayName,
   LANGUAGE_OPTIONS,
   PAUSE_TYPE_OPTIONS,
@@ -49,7 +48,6 @@ const COUNTER_OPTIONS: DemoCounterPreference[] = ['default', 'perfectOnly'];
 const POSE_MODEL_OPTIONS = Object.values(SMWorkoutLibrary.PoseModelChoice);
 const FEEDBACK_FREQUENCY_OPTIONS: DemoFeedbackFrequency[] = ['off', 'low', 'normal', 'high', 'correctionsOnly'];
 const VOICE_OPTIONS: DemoVoice[] = ['male_1', 'female_1'];
-const TRI_STATE_OPTIONS: DemoTriState[] = ['sdkDefault', 'on', 'off'];
 
 const SKELETON_COLOR_HEX: Record<string, string> = {
   white: '#FFFFFF',
@@ -496,43 +494,11 @@ const UISettingsScreen = ({ settings, onChange, onDone }: Props) => {
           }
         />
 
-        <Section title="Environment and Outdoor" />
-        <Text style={s.note}>
-          Classification results arrive as environmentClassified workout events.
-          Outdoor swaps turn classification on for the workout.
-        </Text>
-        <ToggleRow
-          label="Environment classification"
-          value={settings.environmentClassification}
-          onValueChange={environmentClassification =>
-            update({ environmentClassification })
-          }
-        />
-        <ToggleRow
-          label="Outdoor no-chair swap"
-          value={settings.outdoorChairSwap}
-          onValueChange={outdoorChairSwap => update({ outdoorChairSwap })}
-        />
-        <ToggleRow
-          label="Outdoor standing swap (floor exercises)"
-          value={settings.outdoorFloorSwap}
-          onValueChange={outdoorFloorSwap => update({ outdoorFloorSwap })}
-        />
-        <ToggleRow
-          label="Outdoor no-wall swap"
-          value={settings.outdoorWallSwap}
-          onValueChange={outdoorWallSwap => update({ outdoorWallSwap })}
-        />
+        <Section title="Calibration" />
         <ToggleRow
           label="Lighting hints during calibration"
           value={settings.lightingHints}
           onValueChange={lightingHints => update({ lightingHints })}
-        />
-        <ChoiceRow
-          label="Place coach line"
-          value={settings.placeCoachLine}
-          options={TRI_STATE_OPTIONS}
-          onChange={placeCoachLine => update({ placeCoachLine })}
         />
 
         <Section title="Replay Integrity" />
