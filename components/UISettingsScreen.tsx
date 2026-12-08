@@ -20,6 +20,7 @@ import {
   DemoEndExercisePreference,
   DemoInstructionVideoMode,
   DemoSettings,
+  DemoTriState,
   displayName,
   LANGUAGE_OPTIONS,
   PAUSE_TYPE_OPTIONS,
@@ -48,6 +49,7 @@ const COUNTER_OPTIONS: DemoCounterPreference[] = ['default', 'perfectOnly'];
 const POSE_MODEL_OPTIONS = Object.values(SMWorkoutLibrary.PoseModelChoice);
 const FEEDBACK_FREQUENCY_OPTIONS: DemoFeedbackFrequency[] = ['off', 'low', 'normal', 'high', 'correctionsOnly'];
 const VOICE_OPTIONS: DemoVoice[] = ['male_1', 'female_1'];
+const TRI_STATE_OPTIONS: DemoTriState[] = ['sdkDefault', 'on', 'off'];
 
 const SKELETON_COLOR_HEX: Record<string, string> = {
   white: '#FFFFFF',
@@ -354,12 +356,12 @@ const UISettingsScreen = ({ settings, onChange, onDone }: Props) => {
           }
         />
         <ToggleRow
-          label="Heart-rate rest (iOS)"
+          label="Heart-rate rest"
           value={settings.enableHeartRateRest}
           onValueChange={enableHeartRateRest => update({ enableHeartRateRest })}
         />
         <NumberRow
-          label="Heart-rate rest threshold (iOS)"
+          label="Heart-rate rest threshold"
           value={settings.heartRateRestThreshold}
           min={80}
           max={220}
@@ -426,6 +428,136 @@ const UISettingsScreen = ({ settings, onChange, onDone }: Props) => {
           value={settings.counterPreference}
           options={COUNTER_OPTIONS}
           onChange={counterPreference => update({ counterPreference })}
+        />
+
+        <Section title="Heart Rate" />
+        <Text style={s.note}>
+          Needs fresh readings from the Watch companion or updateLiveHeartRate.
+          Smart and recovery rest refine heart-rate rest above.
+        </Text>
+        <ToggleRow
+          label="Smart heart-rate rest (sustained high zone)"
+          value={settings.smartHeartRateRest}
+          onValueChange={smartHeartRateRest => update({ smartHeartRateRest })}
+        />
+        <ToggleRow
+          label="End inserted rests once recovered"
+          value={settings.heartRateRecoveryRest}
+          onValueChange={heartRateRecoveryRest =>
+            update({ heartRateRecoveryRest })
+          }
+        />
+        <NumberRow
+          label="Profile age (0 = unset)"
+          value={settings.heartRateProfileAge}
+          min={0}
+          max={110}
+          step={1}
+          suffix="y"
+          onChange={heartRateProfileAge => update({ heartRateProfileAge })}
+        />
+        <NumberRow
+          label="Profile resting HR (0 = unset)"
+          value={settings.heartRateProfileRestingBpm}
+          min={0}
+          max={120}
+          step={5}
+          suffix="bpm"
+          onChange={heartRateProfileRestingBpm =>
+            update({ heartRateProfileRestingBpm })
+          }
+        />
+
+        <Section title="Coaching" />
+        <ToggleRow
+          label="Visual form-feedback overlays"
+          value={settings.visualFeedbacks}
+          onValueChange={visualFeedbacks => update({ visualFeedbacks })}
+        />
+        <ToggleRow
+          label="Ease repeated corrections"
+          value={settings.adaptiveCorrectionEasing}
+          onValueChange={adaptiveCorrectionEasing =>
+            update({ adaptiveCorrectionEasing })
+          }
+        />
+        <ToggleRow
+          label="Propagate accepted exercise switches"
+          value={settings.propagateExerciseSwitches}
+          onValueChange={propagateExerciseSwitches =>
+            update({ propagateExerciseSwitches })
+          }
+        />
+        <ToggleRow
+          label="Propagate host exercise switches"
+          value={settings.propagateHostExerciseSwitches}
+          onValueChange={propagateHostExerciseSwitches =>
+            update({ propagateHostExerciseSwitches })
+          }
+        />
+
+        <Section title="Environment and Outdoor" />
+        <Text style={s.note}>
+          Classification results arrive as environmentClassified workout events.
+          Outdoor swaps turn classification on for the workout.
+        </Text>
+        <ToggleRow
+          label="Environment classification"
+          value={settings.environmentClassification}
+          onValueChange={environmentClassification =>
+            update({ environmentClassification })
+          }
+        />
+        <ToggleRow
+          label="Outdoor no-chair swap"
+          value={settings.outdoorChairSwap}
+          onValueChange={outdoorChairSwap => update({ outdoorChairSwap })}
+        />
+        <ToggleRow
+          label="Outdoor standing swap (floor exercises)"
+          value={settings.outdoorFloorSwap}
+          onValueChange={outdoorFloorSwap => update({ outdoorFloorSwap })}
+        />
+        <ToggleRow
+          label="Outdoor no-wall swap"
+          value={settings.outdoorWallSwap}
+          onValueChange={outdoorWallSwap => update({ outdoorWallSwap })}
+        />
+        <ToggleRow
+          label="Lighting hints during calibration"
+          value={settings.lightingHints}
+          onValueChange={lightingHints => update({ lightingHints })}
+        />
+        <ChoiceRow
+          label="Place coach line"
+          value={settings.placeCoachLine}
+          options={TRI_STATE_OPTIONS}
+          onChange={placeCoachLine => update({ placeCoachLine })}
+        />
+
+        <Section title="Replay Integrity" />
+        <Text style={s.note}>
+          Flags a workout video filmed off a screen. State arrives as
+          replayIntegrityChanged workout events.
+        </Text>
+        <ToggleRow
+          label="Replay integrity"
+          value={settings.replayIntegrity}
+          onValueChange={replayIntegrity => update({ replayIntegrity })}
+        />
+        <ToggleRow
+          label="Don't count reps while flagged"
+          value={settings.replayIntegrityBlocksCounting}
+          onValueChange={replayIntegrityBlocksCounting =>
+            update({ replayIntegrityBlocksCounting })
+          }
+        />
+        <ToggleRow
+          label="Random hand-raise challenges"
+          value={settings.replayIntegrityChallenges}
+          onValueChange={replayIntegrityChallenges =>
+            update({ replayIntegrityChallenges })
+          }
         />
 
         <Section title="Instruction Video" />
@@ -714,6 +846,7 @@ const s = StyleSheet.create({
   headerButton: { paddingHorizontal: 10, paddingVertical: 6 },
   headerButtonText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   content: { padding: 16, paddingBottom: 40 },
+  note: { color: '#6C6C70', fontSize: 12, marginBottom: 8 },
   section: {
     color: '#333',
     fontSize: 18,

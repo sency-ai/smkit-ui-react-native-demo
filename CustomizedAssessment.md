@@ -177,3 +177,7 @@ useEffect(() => {
   };
 }, []);
 ```
+
+**Scored summaries (Body score)**
+
+Give each exercise `SMScoringParams` to get a 0–100 `total_score` per exercise and for the assessment. `ScoringType.Rom` (which needs a `targetRom` feedback type, or the SDK throws `ScoringParamsErrors.MissingTargetRom`) scores holds, mobility and body-assessment moves by range of motion (`peak_range_of_motion_score`, 0–100 on both platforms from 2.4.6), `ScoringType.Time` scores against `targetTime`, and `ScoringType.Reps` against `targetReps`. The demo's **Body check** preset (`components/bodyCheck.ts`) runs six mobility and balance holds plus high knees as a regular workout and shows them on its own summary screen, with a score per move and per-rep and per-second timelines with per-rep and per-second timelines; see [Body check summaries](README.md#body-check-summaries).
