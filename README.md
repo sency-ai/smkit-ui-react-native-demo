@@ -1,12 +1,12 @@
 # [react-native-smkit-ui demo](https://github.com/sency-ai/smkit-sdk)
 
-This demo uses the published `@sency/react-native-smkit-ui` `2.4.6` release from npm.
+This demo uses the published `@sency/react-native-smkit-ui` `2.4.7` release from npm.
 
 Native versions declared by the React Native package:
-- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.7.6`
-- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.3`
+- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.7.9`
+- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.6`
 
-RN 2.4.6 uses the iOS `exitSDK(completion:)` API. See [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
+The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
 
 The demo configures voice, feedback frequency, assessment insights, optional customer code, and Mandarin. After configuration, it can request a customer asset by identifier and show its local path.
 
@@ -24,20 +24,21 @@ The app mirrors the native iOS demo structure with a Settings screen, a Build Wo
 8. [Setting Pause Types](#setting-pause-types)
 9. [Advanced Configuration](#advanced-configuration)
 10. [Exercise and Workout Options](#exercise-and-workout-options)
-11. [What's new in 2.4.6](#whats-new-in-246)
-12. [Body check summaries](#body-check-summaries)
-13. [Platform Notes](#platform-notes)
-14. [Customer Update](#customer-update)
+11. [What's new in 2.4.7](#whats-new-in-247)
+12. [What's new in 2.4.6](#whats-new-in-246)
+13. [Body check summaries](#body-check-summaries)
+14. [Platform Notes](#platform-notes)
+15. [Customer Update](#customer-update)
 
 ## Installation
 
 Install the React Native package from npm:
 
 ```json
-"@sency/react-native-smkit-ui": "2.4.6"
+"@sency/react-native-smkit-ui": "2.4.7"
 ```
 
-Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.7.6 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.3 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
+Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.7.9 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.6 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
 
 ```sh
 npm ci
@@ -46,7 +47,7 @@ pod install
 cd ..
 ```
 
-The iOS 2.7.6 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
+The iOS 2.7.9 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
 
 ## Local authentication key
 
@@ -459,6 +460,15 @@ const continuation = new SMWorkoutLibrary.WorkoutContinuation(
 
 The demo Build Workout mode does not attach custom workout sounds.
 
+## What's new in 2.4.7
+
+RN 2.4.7 pins iOS SMBase, SMKit and SMKitUI 2.7.9 and the Android artifacts 2.0.6.
+
+- **Balance Reach game.** The **Balance Reach Game (60 s)** button starts one `SingleLegBalanceReachGameRight` round straight away, with the timer and reps counter, and shows its own summary: score, hits, misses, best streak, gold hits, average reaction time and time played. Like the Body check, the round uses the Ocean theme and a skeleton of small glowing dots with no lines; other sessions keep the theme and skeleton chosen in UI settings. Build Workout lists `SingleLegBalanceReachGameLeft` and `SingleLegBalanceReachGameRight` with a 30-second default.
+- **Game results in the summary.** The game exercise's summary entry has a `balance_reach_game` object (`score`, `hits`, `misses`, `best_streak`, `gold_hits`, `average_reaction_seconds`) on both platforms. The final score stays on screen for 3 seconds after the round.
+- **Phone calibration switch.** The UI Settings phone calibration switch sends `phoneCalibration: { enabled }` in the start call's `modifications`. Turning it off hides the SDK's phone placement screen, so an app can show its own; body calibration still runs.
+- **Session lifecycle.** Await each start call. Starting a session while another is active or stopping rejects with `E_SESSION_BUSY` and leaves the first one running. On Android, a start whose SDK screen does not open within 60 seconds rejects with `E_SESSION_START_TIMEOUT`.
+
 ## What's new in 2.4.6
 
 UI Settings exposes each of these, and they apply on both platforms.
@@ -563,17 +573,17 @@ Categories average the scores of their performed moves. A category with nothing 
 - iOS-only: `pauseSDK`, `resumeSDK`, `getSupportedMovements`, `getExerciseType`, rowing phone calibration, accurate pose estimation, debug bounding box, and the Watch companion. The matching settings resolve as no-ops on Android for API parity.
 - Android-only: `clearAdaptiveRomCache`, `setConfigString`, `setPoseModelChoice`, guidance-mode suggestions, small-body-part focus, exercise-summary timing metrics, assessment insights, target-reps completion voice, intent voice feedback, position reps, and pause buttons `Rest` / `Switch`.
 - iOS-focused: audio mixing and external audio control depend on native iOS audio session behavior.
-- Cross-platform: phone calibration, session language, core pause buttons, instruction video config, skeleton styling, adaptive ROM, guidance mode, countdown audio, rep audio, stretch sets, phone movement prevention, variation mismatch feedback, button tutorial, workout continuation, and everything in [What's new in 2.4.6](#whats-new-in-246), including heart-rate rest, visual feedbacks, wide-angle camera and workout commands.
+- Cross-platform: phone calibration, session language, core pause buttons, instruction video config, skeleton styling, adaptive ROM, guidance mode, countdown audio, rep audio, stretch sets, phone movement prevention, variation mismatch feedback, button tutorial, workout continuation, the Balance Reach game, and everything in [What's new in 2.4.6](#whats-new-in-246), including heart-rate rest, visual feedbacks, wide-angle camera and workout commands.
 
 Having issues? [Contact us](mailto:support@sency.ai) and let us know what the problem is.
 
 ## Run this demo on a phone
 
-This demo uses the published React Native 2.4.6 release, which
-declares Android SMKitUI 2.0.3 and iOS SMKitUI 2.7.6. The Android pose model defaults to Adaptive
+This demo uses the published React Native 2.4.7 release, which
+declares Android SMKitUI 2.0.6 and iOS SMKitUI 2.7.9. The Android pose model defaults to Adaptive
 Choice; no Basic model override is applied.
 
-From the demo root, run `npm ci` to install the 2.4.6 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
+From the demo root, run `npm ci` to install the 2.4.7 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
 
 For iPhone, connect and unlock the phone, open `ios/RNSMKitUIDemoApp.xcworkspace` in Xcode, select your development team and iPhone, then press Run. Install the iOS pods as shown above first.
 

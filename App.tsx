@@ -29,6 +29,7 @@ import {
   startWorkoutProgram,
   SMWorkoutLibrary,
 } from '@sency/react-native-smkit-ui';
+import type { BalanceReachGameResult } from '@sency/react-native-smkit-ui';
 import UISettingsScreen from './components/UISettingsScreen';
 import WorkoutBuilderScreen from './components/WorkoutBuilderScreen';
 import {
@@ -95,6 +96,8 @@ const App = () => {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [summaryMessage, setSummaryMessage] = useState('');
+  // The last Balance Reach game round, shown in its own summary.
+  const [gameSummary, setGameSummary] = useState<BalanceReachGameSummary | null>(null);
   // Latest replay-integrity signal from the running session (a 2.4.6 workout event).
   const [liveSignals, setLiveSignals] = useState<string[]>([]);
   const [bodyCheck, setBodyCheck] = useState<{
@@ -306,6 +309,65 @@ const App = () => {
           </View>
         </Modal>
 
+        <Modal
+          transparent
+          visible={gameSummary !== null}
+          animationType="slide"
+          onRequestClose={() => setGameSummary(null)}
+        >
+          <View style={s.modalBg}>
+            <View style={s.modalCard}>
+              <Text style={s.gameTitle}>Balance Reach</Text>
+              {gameSummary?.result ? (
+                <>
+                  <Text style={s.gameScoreCaption}>SCORE</Text>
+                  <Text style={s.gameScore}>{gameSummary.result.score}</Text>
+                  <View style={s.gameStats}>
+                    {[
+                      ['Hits', gameSummary.result.hits],
+                      ['Misses', gameSummary.result.misses],
+                      ['Best streak', gameSummary.result.best_streak],
+                      ['Gold hits', gameSummary.result.gold_hits],
+                      [
+                        'Avg reaction',
+                        gameSummary.result.average_reaction_seconds == null
+                          ? '—'
+                          : `${gameSummary.result.average_reaction_seconds.toFixed(2)} s`,
+                      ],
+                      ['Time', gameSummary.seconds == null ? '—' : `${Math.round(gameSummary.seconds)} s`],
+                    ].map(([label, value]) => (
+                      <View key={String(label)} style={s.gameStatRow}>
+                        <Text style={s.gameStatLabel}>{label}</Text>
+                        <Text style={s.gameStatValue}>{value}</Text>
+                      </View>
+                    ))}
+                  </View>
+                  {!gameSummary.didFinish && (
+                    <Text style={s.gameNote}>Ended before the round finished.</Text>
+                  )}
+                </>
+              ) : (
+                <Text style={s.gameNote}>
+                  No game result in the summary. The round may have ended before it started.
+                </Text>
+              )}
+              <TouchableOpacity
+                style={[s.closeBtn, s.gameSecondaryBtn]}
+                onPress={() => {
+                  const raw = gameSummary?.raw ?? '';
+                  setGameSummary(null);
+                  showSummaryModal(raw);
+                }}
+              >
+                <Text style={s.closeBtnText}>Full summary</Text>
+              </TouchableOpacity>
+              <TouchableOpacity style={s.closeBtn} onPress={() => setGameSummary(null)}>
+                <Text style={s.closeBtnText}>Done</Text>
+              </TouchableOpacity>
+            </View>
+          </View>
+        </Modal>
+
         {didConfig ? (
           <>
             <Pressable
@@ -401,6 +463,10 @@ const App = () => {
 
             <Pressable style={s.btn} onPress={startExampleCustomWorkout}>
               <Text style={s.btnText}>Example Custom Workout</Text>
+            </Pressable>
+
+            <Pressable style={s.btn} onPress={startBalanceReachGame}>
+              <Text style={s.btnText}>Balance Reach Game (60 s)</Text>
             </Pressable>
 
             <Pressable style={s.btn} onPress={startExampleCustomAssessment}>
@@ -598,6 +664,62 @@ const App = () => {
       showSummaryModal(result.summary || JSON.stringify(result, null, 2));
     } catch (error) {
       Alert.alert('Custom workout error', String(error));
+    }
+  }
+
+  /**
+   * One 60-second Balance Reach game round, started straight away, with its own summary. Like the
+   * Body check, it uses the Ocean theme and a skeleton of small glowing dots with no lines.
+   */
+  async function startBalanceReachGame() {
+    const defaults = createDefaultDemoSettings();
+    const gameSettings: DemoSettings = {
+      ...settings,
+      ...Object.fromEntries(
+        Object.entries(defaults).filter(([key]) => key.startsWith('skeleton')),
+      ),
+      ...BODY_CHECK_SKELETON,
+      colorTheme: SMWorkoutLibrary.ColorTheme.Ocean,
+    };
+    try {
+      await applyDemoSettings(gameSettings);
+      const exercise = new SMWorkoutLibrary.SMExercise(
+        'Balance Reach Game',
+        60,
+        'SingleLegBalanceReachGameRightInstructionVideo',
+        null,
+        // The SDK's defaults for the game: the reps counter shows the running score.
+        [
+          SMWorkoutLibrary.UIElement.Timer,
+          SMWorkoutLibrary.UIElement.RepsCounter,
+        ],
+        'SingleLegBalanceReachGameRight',
+        null,
+        null,
+        { shortIntro: true },
+      );
+      const workout = new SMWorkoutLibrary.SMWorkout(
+        'balance-reach-game',
+        'Balance Reach Game',
+        null,
+        null,
+        [exercise],
+        null,
+        null,
+        null,
+      );
+      const result = await startCustomWorkout(
+        workout,
+        buildModifications(gameSettings),
+      );
+      const raw = result.summary || JSON.stringify(result, null, 2);
+      setGameSummary({ ...parseBalanceReachSummary(raw), didFinish: result.didFinish, raw });
+    } catch (error) {
+      Alert.alert('Balance Reach game error', String(error));
+    } finally {
+      // Other workouts keep the theme and skeleton chosen in UI settings.
+      await setColorTheme(settings.colorTheme).catch(() => {});
+      await setSkeletonSettings(buildSkeletonConfig(settings)).catch(() => {});
     }
   }
 
@@ -820,7 +942,6 @@ const App = () => {
         buildModifications(nextSettings),
       );
       const summary = result.summary || JSON.stringify(result, null, 2);
-      logWorkoutProgramSummary(summary);
       showSummaryModal(summary);
     } catch (error) {
       Alert.alert('Unable to start workout program', String(error));
@@ -872,21 +993,26 @@ const summaryFromParams = (params: unknown) => {
   return String(params ?? '');
 };
 
-const logWorkoutProgramSummary = (summary: string) => {
-  console.log('[WORKOUT_PROGRAM_SUMMARY_DEBUG] raw summary:', summary);
+type BalanceReachGameSummary = {
+  /** Null when the summary has no round, such as a quit before Go. */
+  result: BalanceReachGameResult | null;
+  seconds: number | null;
+  didFinish: boolean;
+  raw: string;
+};
 
+/** Reads the round's `balance_reach_game` from a workout summary; same keys on iOS and Android. */
+const parseBalanceReachSummary = (
+  raw: string,
+): Pick<BalanceReachGameSummary, 'result' | 'seconds'> => {
   try {
-    const parsed = JSON.parse(summary) as Record<string, unknown>;
-    const exercises = parsed.exercises;
-    console.log('[WORKOUT_PROGRAM_SUMMARY_DEBUG] totals:', {
-      total_score: parsed.total_score,
-      total_score_segmented: parsed.total_score_segmented,
-      total_time: parsed.total_time,
-      end_time: parsed.end_time,
-      exercises: Array.isArray(exercises) ? exercises.length : undefined,
-    });
-  } catch (error) {
-    console.log('[WORKOUT_PROGRAM_SUMMARY_DEBUG] parse error:', error);
+    const exercises: any[] = JSON.parse(raw)?.exercises ?? [];
+    const game = exercises.find(e => e?.balance_reach_game);
+    return game
+      ? { result: game.balance_reach_game, seconds: typeof game.total_time === 'number' ? game.total_time : null }
+      : { result: null, seconds: null };
+  } catch {
+    return { result: null, seconds: null };
   }
 };
 
@@ -1015,6 +1141,34 @@ const s = StyleSheet.create({
   },
   closeBtnText: { color: '#fff', fontSize: 15, fontWeight: '700' },
   pendingText: { color: '#999', textAlign: 'center' },
+  gameTitle: { color: '#111', fontSize: 20, fontWeight: '700', textAlign: 'center' },
+  gameScoreCaption: {
+    color: '#666',
+    fontSize: 12,
+    fontWeight: '600',
+    letterSpacing: 3,
+    marginTop: 16,
+    textAlign: 'center',
+  },
+  gameScore: {
+    color: '#007AFF',
+    fontSize: 64,
+    fontVariant: ['tabular-nums'],
+    fontWeight: '800',
+    textAlign: 'center',
+  },
+  gameStats: { marginBottom: 12, marginTop: 8 },
+  gameStatRow: {
+    borderBottomColor: '#eee',
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    paddingVertical: 8,
+  },
+  gameStatLabel: { color: '#444', fontSize: 15 },
+  gameStatValue: { color: '#111', fontSize: 15, fontVariant: ['tabular-nums'], fontWeight: '600' },
+  gameNote: { color: '#666', fontSize: 14, marginVertical: 12, textAlign: 'center' },
+  gameSecondaryBtn: { backgroundColor: '#007AFF', marginBottom: 8 },
 });
 
 export default App;
