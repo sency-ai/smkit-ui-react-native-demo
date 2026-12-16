@@ -1,10 +1,10 @@
 # [react-native-smkit-ui demo](https://github.com/sency-ai/smkit-sdk)
 
-This demo uses the published `@sency/react-native-smkit-ui` `2.4.7` release from npm.
+This demo uses the published `@sency/react-native-smkit-ui` `2.4.8` release from npm.
 
 Native versions declared by the React Native package:
-- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.7.9`
-- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.6`
+- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.8.0`
+- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.7`
 
 The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
 
@@ -35,10 +35,10 @@ The app mirrors the native iOS demo structure with a Settings screen, a Build Wo
 Install the React Native package from npm:
 
 ```json
-"@sency/react-native-smkit-ui": "2.4.7"
+"@sency/react-native-smkit-ui": "2.4.8"
 ```
 
-Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.7.9 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.6 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
+Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.8.0 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.7 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
 
 ```sh
 npm ci
@@ -47,7 +47,7 @@ pod install
 cd ..
 ```
 
-The iOS 2.7.9 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
+The iOS 2.8.0 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
 
 ## Local authentication key
 
@@ -579,11 +579,11 @@ Having issues? [Contact us](mailto:support@sency.ai) and let us know what the pr
 
 ## Run this demo on a phone
 
-This demo uses the published React Native 2.4.7 release, which
-declares Android SMKitUI 2.0.6 and iOS SMKitUI 2.7.9. The Android pose model defaults to Adaptive
+This demo uses the published React Native 2.4.8 release, which
+declares Android SMKitUI 2.0.7 and iOS SMKitUI 2.8.0. The Android pose model defaults to Adaptive
 Choice; no Basic model override is applied.
 
-From the demo root, run `npm ci` to install the 2.4.7 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
+From the demo root, run `npm ci` to install the 2.4.8 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
 
 For iPhone, connect and unlock the phone, open `ios/RNSMKitUIDemoApp.xcworkspace` in Xcode, select your development team and iPhone, then press Run. Install the iOS pods as shown above first.
 
