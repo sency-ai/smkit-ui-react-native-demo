@@ -465,8 +465,12 @@ const App = () => {
               <Text style={s.btnText}>Example Custom Workout</Text>
             </Pressable>
 
-            <Pressable style={s.btn} onPress={startBalanceReachGame}>
+            <Pressable style={s.btn} onPress={() => startBalanceReachGame()}>
               <Text style={s.btnText}>Balance Reach Game (60 s)</Text>
+            </Pressable>
+
+            <Pressable style={s.btn} onPress={() => startBalanceReachGame({ unstableSurface: true })}>
+              <Text style={s.btnText}>Balance Reach Game on BOSU (60 s)</Text>
             </Pressable>
 
             <Pressable style={s.btn} onPress={startExampleCustomAssessment}>
@@ -671,7 +675,11 @@ const App = () => {
    * One 60-second Balance Reach game round, started straight away, with its own summary. Like the
    * Body check, it uses the Ocean theme and a skeleton of small glowing dots with no lines.
    */
-  async function startBalanceReachGame() {
+  /**
+   * The Balance Reach game. With `unstableSurface` (a BOSU or balance pad) it is the one-foot game: it only
+   * checks that the lifted (left) foot is above the on-screen line and the standing foot stays put.
+   */
+  async function startBalanceReachGame({ unstableSurface = false }: { unstableSurface?: boolean } = {}) {
     const defaults = createDefaultDemoSettings();
     const gameSettings: DemoSettings = {
       ...settings,
@@ -696,11 +704,11 @@ const App = () => {
         'SingleLegBalanceReachGameRight',
         null,
         null,
-        { shortIntro: true },
+        { shortIntro: true, unstableSurface },
       );
       const workout = new SMWorkoutLibrary.SMWorkout(
-        'balance-reach-game',
-        'Balance Reach Game',
+        unstableSurface ? 'balance-reach-game-bosu' : 'balance-reach-game',
+        unstableSurface ? 'Balance Reach Game on BOSU' : 'Balance Reach Game',
         null,
         null,
         [exercise],
