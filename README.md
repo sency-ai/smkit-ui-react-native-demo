@@ -1,12 +1,12 @@
 # [react-native-smkit-ui demo](https://github.com/sency-ai/smkit-sdk)
 
-This demo uses the published `@sency/react-native-smkit-ui` `2.4.8` release from npm.
+This demo uses the published `@sency/react-native-smkit-ui` `2.5.0` release from npm.
 
 Native versions declared by the React Native package:
-- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.8.0`
-- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.7`
+- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.8.2`
+- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.9`
 
-The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
+The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.5.0](#whats-new-in-250), [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
 
 The demo configures voice, feedback frequency, assessment insights, optional customer code, and Mandarin. After configuration, it can request a customer asset by identifier and show its local path.
 
@@ -24,21 +24,22 @@ The app mirrors the native iOS demo structure with a Settings screen, a Build Wo
 8. [Setting Pause Types](#setting-pause-types)
 9. [Advanced Configuration](#advanced-configuration)
 10. [Exercise and Workout Options](#exercise-and-workout-options)
-11. [What's new in 2.4.7](#whats-new-in-247)
-12. [What's new in 2.4.6](#whats-new-in-246)
-13. [Body check summaries](#body-check-summaries)
-14. [Platform Notes](#platform-notes)
-15. [Customer Update](#customer-update)
+11. [What's new in 2.5.0](#whats-new-in-250)
+12. [What's new in 2.4.7](#whats-new-in-247)
+13. [What's new in 2.4.6](#whats-new-in-246)
+14. [Body check summaries](#body-check-summaries)
+15. [Platform Notes](#platform-notes)
+16. [Run this demo on a phone](#run-this-demo-on-a-phone)
 
 ## Installation
 
 Install the React Native package from npm:
 
 ```json
-"@sency/react-native-smkit-ui": "2.4.8"
+"@sency/react-native-smkit-ui": "2.5.0"
 ```
 
-Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.8.0 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.7 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
+Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.8.2 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.9 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
 
 ```sh
 npm ci
@@ -47,7 +48,7 @@ pod install
 cd ..
 ```
 
-The iOS 2.8.0 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
+The iOS 2.8.2 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
 
 ## Local authentication key
 
@@ -460,6 +461,13 @@ const continuation = new SMWorkoutLibrary.WorkoutContinuation(
 
 The demo Build Workout mode does not attach custom workout sounds.
 
+## What's new in 2.5.0
+
+RN 2.5.0 pins iOS SMBase, SMKit and SMKitUI 2.8.2 and the Android artifacts 2.0.9.
+
+- **Balance Reach game on a BOSU.** The **Balance Reach Game on BOSU (60 s)** button starts the same `SingleLegBalanceReachGameRight` round with `unstableSurface: true`, the one-foot game for a player on a BOSU or balance pad. It checks only that the lifted (left) foot is above the white line drawn beside it and that the standing foot stays put; soft knees, leaning and wobbling are fine. While the foot is down, the line is dashed with rising arrows and the targets dim. Stance coaching is muted, and the small instruction video is not shown during play. The summary entry reports `unstable_surface: true` alongside `balance_reach_game`.
+- **`unstableSurface` on other exercises.** Single-leg stance (`SingleLegStanceLeft`/`Right`) allows a softer standing knee, more lean and more sway, and Balance Reach keeps targets closer. Other exercises ignore it.
+
 ## What's new in 2.4.7
 
 RN 2.4.7 pins iOS SMBase, SMKit and SMKitUI 2.7.9 and the Android artifacts 2.0.6.
@@ -579,11 +587,11 @@ Having issues? [Contact us](mailto:support@sency.ai) and let us know what the pr
 
 ## Run this demo on a phone
 
-This demo uses the published React Native 2.4.8 release, which
-declares Android SMKitUI 2.0.7 and iOS SMKitUI 2.8.0. The Android pose model defaults to Adaptive
+This demo uses the published React Native 2.5.0 release, which
+declares Android SMKitUI 2.0.9 and iOS SMKitUI 2.8.2. The Android pose model defaults to Adaptive
 Choice; no Basic model override is applied.
 
-From the demo root, run `npm ci` to install the 2.4.8 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
+From the demo root, run `npm ci` to install the 2.5.0 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
 
 For iPhone, connect and unlock the phone, open `ios/RNSMKitUIDemoApp.xcworkspace` in Xcode, select your development team and iPhone, then press Run. Install the iOS pods as shown above first.
 
