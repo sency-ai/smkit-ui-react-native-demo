@@ -1,12 +1,12 @@
 # [react-native-smkit-ui demo](https://github.com/sency-ai/smkit-sdk)
 
-This demo uses the published `@sency/react-native-smkit-ui` `2.5.0` release from npm.
+This demo uses the published `@sency/react-native-smkit-ui` `2.5.2` release from npm.
 
 Native versions declared by the React Native package:
-- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.8.2`
-- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.0.9`
+- iOS: `SMBase` / `SMKit` / `SMKitUI` `2.8.5`
+- Android: `com.sency.smkitui:smkitui` / `com.sency.smkit:smkit` / `com.sency.smbase.nativeclient:smbase-native-client` `2.1.3`
 
-The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.5.0](#whats-new-in-250), [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
+The iOS bridge uses the `exitSDK(completion:)` API. See [What's new in 2.5.2](#whats-new-in-252), [What's new in 2.5.0](#whats-new-in-250), [What's new in 2.4.7](#whats-new-in-247) and [What's new in 2.4.6](#whats-new-in-246) for the features this demo adds.
 
 The demo configures voice, feedback frequency, assessment insights, optional customer code, and Mandarin. After configuration, it can request a customer asset by identifier and show its local path.
 
@@ -24,22 +24,24 @@ The app mirrors the native iOS demo structure with a Settings screen, a Build Wo
 8. [Setting Pause Types](#setting-pause-types)
 9. [Advanced Configuration](#advanced-configuration)
 10. [Exercise and Workout Options](#exercise-and-workout-options)
-11. [What's new in 2.5.0](#whats-new-in-250)
-12. [What's new in 2.4.7](#whats-new-in-247)
-13. [What's new in 2.4.6](#whats-new-in-246)
-14. [Body check summaries](#body-check-summaries)
-15. [Platform Notes](#platform-notes)
-16. [Run this demo on a phone](#run-this-demo-on-a-phone)
+11. [Prepare a workout in the background](#prepare-a-workout-in-the-background)
+12. [What's new in 2.5.2](#whats-new-in-252)
+13. [What's new in 2.5.0](#whats-new-in-250)
+14. [What's new in 2.4.7](#whats-new-in-247)
+15. [What's new in 2.4.6](#whats-new-in-246)
+16. [Body check summaries](#body-check-summaries)
+17. [Platform Notes](#platform-notes)
+18. [Run this demo on a phone](#run-this-demo-on-a-phone)
 
 ## Installation
 
 Install the React Native package from npm:
 
 ```json
-"@sency/react-native-smkit-ui": "2.5.0"
+"@sency/react-native-smkit-ui": "2.5.2"
 ```
 
-Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.8.2 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.0.9 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
+Then install native dependencies. The Podfile resolves SMBase, SMKit and SMKitUI 2.8.5 from `https://bitbucket.org/sencyai/ios_sdks_release.git`, and Gradle resolves the Android 2.1.3 artifacts from `https://artifacts.sency.ai/artifactory/release/`:
 
 ```sh
 npm ci
@@ -48,7 +50,7 @@ pod install
 cd ..
 ```
 
-The iOS 2.8.2 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
+The iOS 2.8.5 frameworks contain only an x86_64 simulator slice, so the Xcode project and Podfile exclude arm64 from simulator builds. On Apple Silicon the simulator runs the app under Rosetta; device builds are unaffected.
 
 ## Local authentication key
 
@@ -461,18 +463,41 @@ const continuation = new SMWorkoutLibrary.WorkoutContinuation(
 
 The demo Build Workout mode does not attach custom workout sounds.
 
+## Prepare a workout in the background
+
+The **Balance Reach Game** buttons open an instruction screen ([components/BalanceGameScreen.tsx](components/BalanceGameScreen.tsx)) that prepares the round while the player reads. After `configure` succeeds, call `prepareWorkout` with the same workout you will start:
+
+```js
+useEffect(() => {
+  preloadModels().catch(() => {}); // optional
+  prepareWorkout(workout).catch(() => {}); // the start downloads what is still missing
+}, [workout]);
+```
+
+- `prepareWorkout(workout)` downloads the videos and voices the workout needs. It resolves to `true` once they are downloaded and verified.
+- `preloadModels()` prepares the motion models and downloads the voice files every workout shares. The SDK already does this after `configure`, unless `automaticallyPreloadModels` is `false`. It resolves before the models are ready.
+- Don't block the Start button. An early start waits only for what is still missing.
+
+## What's new in 2.5.2
+
+RN 2.5.2 pins iOS SMBase, SMKit and SMKitUI 2.8.5 and the Android artifacts 2.1.3.
+
+- **Smaller downloads before a workout.** A workout no longer downloads side-switch, easier-exercise and combination voice files for exercises it does not contain. The voice files every workout shares download in the background after `configure`. No app change is needed.
+- **Network errors.** `isNetworkError(error)` tells whether a workout failed because a download dropped, timed out or the device was offline, so an app can ask the user to check the connection and start again.
+- **An exercise's own `uiElements` on Android.** They are now used when the exercise supports them. Earlier releases always used the defaults. Pass `null` to get the defaults.
+
 ## What's new in 2.5.0
 
 RN 2.5.0 pins iOS SMBase, SMKit and SMKitUI 2.8.2 and the Android artifacts 2.0.9.
 
-- **Balance Reach game on a BOSU.** The **Balance Reach Game on BOSU (60 s)** button starts the same `SingleLegBalanceReachGameRight` round with `unstableSurface: true`, the one-foot game for a player on a BOSU or balance pad. It checks only that the lifted (left) foot is above the white line drawn beside it and that the standing foot stays put; soft knees, leaning and wobbling are fine. While the foot is down, the line is dashed with rising arrows and the targets dim. Stance coaching is muted, and the small instruction video is not shown during play. The summary entry reports `unstable_surface: true` alongside `balance_reach_game`.
+- **Balance Reach game on a BOSU.** The **Balance Reach Game on BOSU (30 s)** button opens the instructions for a 30-second `SingleLegBalanceReachGameRight` round with `unstableSurface: true`, the one-foot game for a player on a BOSU or balance pad. It checks only that the lifted (left) foot is above the white line drawn beside it and that the standing foot stays put; soft knees, leaning and wobbling are fine. While the foot is down, the line is dashed with rising arrows and the targets dim. Stance coaching is muted, and the small instruction video is not shown during play. The summary entry reports `unstable_surface: true` alongside `balance_reach_game`.
 - **`unstableSurface` on other exercises.** Single-leg stance (`SingleLegStanceLeft`/`Right`) allows a softer standing knee, more lean and more sway, and Balance Reach keeps targets closer. Other exercises ignore it.
 
 ## What's new in 2.4.7
 
 RN 2.4.7 pins iOS SMBase, SMKit and SMKitUI 2.7.9 and the Android artifacts 2.0.6.
 
-- **Balance Reach game.** The **Balance Reach Game (60 s)** button starts one `SingleLegBalanceReachGameRight` round straight away, with the timer and reps counter, and shows its own summary: score, hits, misses, best streak, gold hits, average reaction time and time played. Like the Body check, the round uses the Ocean theme and a skeleton of small glowing dots with no lines; other sessions keep the theme and skeleton chosen in UI settings. Build Workout lists `SingleLegBalanceReachGameLeft` and `SingleLegBalanceReachGameRight` with a 30-second default.
+- **Balance Reach game.** The **Balance Reach Game (60 s)** button opens the instructions for one `SingleLegBalanceReachGameRight` round, with the timer and reps counter, and shows its own summary: score, hits, misses, best streak, gold hits, average reaction time and time played. Like the Body check, the round uses the Ocean theme and a skeleton of small glowing dots with no lines; other sessions keep the theme and skeleton chosen in UI settings. Build Workout lists `SingleLegBalanceReachGameLeft` and `SingleLegBalanceReachGameRight` with a 30-second default.
 - **Game results in the summary.** The game exercise's summary entry has a `balance_reach_game` object (`score`, `hits`, `misses`, `best_streak`, `gold_hits`, `average_reaction_seconds`) on both platforms. The final score stays on screen for 3 seconds after the round.
 - **Phone calibration switch.** The UI Settings phone calibration switch sends `phoneCalibration: { enabled }` in the start call's `modifications`. Turning it off hides the SDK's phone placement screen, so an app can show its own; body calibration still runs.
 - **Session lifecycle.** Await each start call. Starting a session while another is active or stopping rejects with `E_SESSION_BUSY` and leaves the first one running. On Android, a start whose SDK screen does not open within 60 seconds rejects with `E_SESSION_START_TIMEOUT`.
@@ -587,11 +612,11 @@ Having issues? [Contact us](mailto:support@sency.ai) and let us know what the pr
 
 ## Run this demo on a phone
 
-This demo uses the published React Native 2.5.0 release, which
-declares Android SMKitUI 2.0.9 and iOS SMKitUI 2.8.2. The Android pose model defaults to Adaptive
+This demo uses the published React Native 2.5.2 release, which
+declares Android SMKitUI 2.1.3 and iOS SMKitUI 2.8.5. The Android pose model defaults to Adaptive
 Choice; no Basic model override is applied.
 
-From the demo root, run `npm ci` to install the 2.5.0 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
+From the demo root, run `npm ci` to install the 2.5.2 package. Start Metro in a terminal with `npm start` and keep it running while using a Debug build.
 
 For iPhone, connect and unlock the phone, open `ios/RNSMKitUIDemoApp.xcworkspace` in Xcode, select your development team and iPhone, then press Run. Install the iOS pods as shown above first.
 

@@ -118,3 +118,31 @@ export const exampleWorkout = () =>
       { mobilityRepConfig: new SMWorkoutLibrary.MobilityRepConfig(5) },
     ),
   ]);
+
+/**
+ * One Balance Reach game round on the right leg. With `unstableSurface` (a BOSU or balance pad) it
+ * is the one-foot game: it only checks that the lifted (left) foot is above the on-screen line and
+ * the standing foot stays put.
+ */
+export const balanceReachGameWorkout = ({
+  unstableSurface = false,
+  seconds = 60,
+}: { unstableSurface?: boolean; seconds?: number } = {}) =>
+  workout(
+    unstableSurface ? 'balance-reach-game-bosu' : 'balance-reach-game',
+    unstableSurface ? 'Balance Reach Game on BOSU' : 'Balance Reach Game',
+    [
+      new SMWorkoutLibrary.SMExercise(
+        'Balance Reach Game',
+        seconds,
+        'SingleLegBalanceReachGameRightInstructionVideo',
+        null,
+        // The SDK's defaults for the game: the reps counter shows the running score.
+        [UIElement.Timer, UIElement.RepsCounter],
+        'SingleLegBalanceReachGameRight',
+        null,
+        null,
+        { shortIntro: true, unstableSurface },
+      ),
+    ],
+  );

@@ -40,7 +40,12 @@ import {
   createDefaultDemoSettings,
   DemoSettings,
 } from './components/demoSettings';
-import { exampleWorkout, mobilityFlowWorkout } from './components/demoPresets';
+import {
+  balanceReachGameWorkout,
+  exampleWorkout,
+  mobilityFlowWorkout,
+} from './components/demoPresets';
+import BalanceGameScreen from './components/BalanceGameScreen';
 import {
   bodyCheckReport,
   BODY_CHECK_SKELETON,
@@ -96,6 +101,8 @@ const App = () => {
 
   const [modalVisible, setModalVisible] = useState(false);
   const [summaryMessage, setSummaryMessage] = useState('');
+  // The Balance Reach game whose instructions are open, prepared in the background.
+  const [gameWorkout, setGameWorkout] = useState<SMWorkoutLibrary.SMWorkout | null>(null);
   // The last Balance Reach game round, shown in its own summary.
   const [gameSummary, setGameSummary] = useState<BalanceReachGameSummary | null>(null);
   // Latest replay-integrity signal from the running session (a 2.4.6 workout event).
@@ -203,6 +210,16 @@ const App = () => {
         onChangeSettings={setSettings}
         onBack={() => setShowWorkoutBuilder(false)}
         onResult={showSummaryModal}
+      />
+    );
+  }
+
+  if (gameWorkout) {
+    return (
+      <BalanceGameScreen
+        workout={gameWorkout}
+        onStart={startBalanceReachGame}
+        onBack={() => setGameWorkout(null)}
       />
     );
   }
@@ -465,12 +482,17 @@ const App = () => {
               <Text style={s.btnText}>Example Custom Workout</Text>
             </Pressable>
 
-            <Pressable style={s.btn} onPress={() => startBalanceReachGame()}>
+            <Pressable style={s.btn} onPress={() => setGameWorkout(balanceReachGameWorkout())}>
               <Text style={s.btnText}>Balance Reach Game (60 s)</Text>
             </Pressable>
 
-            <Pressable style={s.btn} onPress={() => startBalanceReachGame({ unstableSurface: true })}>
-              <Text style={s.btnText}>Balance Reach Game on BOSU (60 s)</Text>
+            <Pressable
+              style={s.btn}
+              onPress={() =>
+                setGameWorkout(balanceReachGameWorkout({ unstableSurface: true, seconds: 30 }))
+              }
+            >
+              <Text style={s.btnText}>Balance Reach Game on BOSU (30 s)</Text>
             </Pressable>
 
             <Pressable style={s.btn} onPress={startExampleCustomAssessment}>
@@ -672,14 +694,10 @@ const App = () => {
   }
 
   /**
-   * One 60-second Balance Reach game round, started straight away, with its own summary. Like the
-   * Body check, it uses the Ocean theme and a skeleton of small glowing dots with no lines.
+   * Runs the Balance Reach game round prepared on its instruction screen, then shows its own summary.
+   * Like the Body check, it uses the Ocean theme and a skeleton of small glowing dots with no lines.
    */
-  /**
-   * The Balance Reach game. With `unstableSurface` (a BOSU or balance pad) it is the one-foot game: it only
-   * checks that the lifted (left) foot is above the on-screen line and the standing foot stays put.
-   */
-  async function startBalanceReachGame({ unstableSurface = false }: { unstableSurface?: boolean } = {}) {
+  async function startBalanceReachGame(workout: SMWorkoutLibrary.SMWorkout) {
     const defaults = createDefaultDemoSettings();
     const gameSettings: DemoSettings = {
       ...settings,
@@ -691,36 +709,13 @@ const App = () => {
     };
     try {
       await applyDemoSettings(gameSettings);
-      const exercise = new SMWorkoutLibrary.SMExercise(
-        'Balance Reach Game',
-        60,
-        'SingleLegBalanceReachGameRightInstructionVideo',
-        null,
-        // The SDK's defaults for the game: the reps counter shows the running score.
-        [
-          SMWorkoutLibrary.UIElement.Timer,
-          SMWorkoutLibrary.UIElement.RepsCounter,
-        ],
-        'SingleLegBalanceReachGameRight',
-        null,
-        null,
-        { shortIntro: true, unstableSurface },
-      );
-      const workout = new SMWorkoutLibrary.SMWorkout(
-        unstableSurface ? 'balance-reach-game-bosu' : 'balance-reach-game',
-        unstableSurface ? 'Balance Reach Game on BOSU' : 'Balance Reach Game',
-        null,
-        null,
-        [exercise],
-        null,
-        null,
-        null,
-      );
       const result = await startCustomWorkout(
         workout,
         buildModifications(gameSettings),
       );
       const raw = result.summary || JSON.stringify(result, null, 2);
+      // The summary opens over the menu. After an error the instructions stay open for another try.
+      setGameWorkout(null);
       setGameSummary({ ...parseBalanceReachSummary(raw), didFinish: result.didFinish, raw });
     } catch (error) {
       Alert.alert('Balance Reach game error', String(error));
